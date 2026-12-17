@@ -43,8 +43,8 @@
 .ka-row:last-child { border-bottom: none; }
 .ka-row-block { flex-direction: column; align-items: stretch; gap: 8px; }
 .ka-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.ka-row-title { font-size: 14px; line-height: 22px; color: var(--dsw-alias-label-primary); }
-.ka-row-desc { font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary); }
+.ka-row-title { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 14px; line-height: 22px; color: var(--dsw-alias-label-primary); }
+.ka-row-desc { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary); }
 .ka-control { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 .ka-number { display: inline-flex; width: 72px; flex: none; }
 .ka-number > * { width: 100%; box-sizing: border-box; }
