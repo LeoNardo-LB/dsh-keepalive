@@ -8,7 +8,7 @@ export type { SettingsTabProps } from './SettingsTab.tsx';
 export declare const inject: string[];
 /**
  * Client plugin body: start polling and register the Settings tab through a
- * declaration-aware inject wrapper (waits for the plugins section to declare
+ * declaration-aware inject wrapper (waits for ui-settings-general to declare
  * the tab list, rolls back with it).
  * @param ctx - client root context.
  */

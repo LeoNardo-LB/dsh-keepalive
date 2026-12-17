@@ -1,6 +1,6 @@
 /**
  * dsh-keepalive browser half: one shared polling store surfaced as a page in
- * the native Settings window (settings.plugins.tab). No conversation-flow
+ * the native Settings window (settings.section). No conversation-flow
  * seats anymore - all control lives where DSH users configure things.
  *
  * @module dsh-keepalive/client
@@ -31,7 +31,7 @@ function sharedStore(): KeepaliveStore {
 
 /**
  * Client plugin body: start polling and register the Settings tab through a
- * declaration-aware inject wrapper (waits for the plugins section to declare
+ * declaration-aware inject wrapper (waits for ui-settings-general to declare
  * the tab list, rolls back with it).
  * @param ctx - client root context.
  */
@@ -43,9 +43,9 @@ export function apply(ctx: ClientContext): void {
   }, 'dsh-keepalive: poll loop')
 
   ctx.inject(['slots'], (scope: ClientContext) => {
-    scope.slots.inject('settings.plugins.tab', () =>
+    scope.slots.inject('settings.section', () =>
       scope.slots.register(
-        { name: 'settings.plugins.tab', id: 'keepalive', order: 20, label: () => '提供商保活' },
+        { name: 'settings.section', id: 'keepalive', order: 20, label: () => '提供商保活' },
         function KeepaliveSettingsTab(): React.ReactNode {
           return <SettingsTabBridge store={store} />
         }

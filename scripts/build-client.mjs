@@ -26,7 +26,8 @@ const EXTERNALS = [
   'react/jsx-runtime',
   '@deepseek-ai/cordis',
   // Runtime-guarded require for the shared transient banner (FlashView).
-  '@deepseek-ai/dsh-client-ui-primitives'
+  '@deepseek-ai/dsh-client-ui-primitives',
+  '@deepseek-ai/dsh-client-ui-primitives/client'
 ]
 
 // Assembled with String.raw so backslash escapes survive every write path.

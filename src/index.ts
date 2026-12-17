@@ -84,8 +84,19 @@ function buildSettingsPort(ctx: Context, config: Partial<KeepaliveConfig>, legac
     }
   }
   const forms = ctx.settings as unknown as {
+    describe?: () => Array<{ ns: string }>
     update(ns: string, patch: object): Promise<void>
     mutate(ns: string, ops: { op: 'unset', path: string[] }[]): Promise<void>
+  }
+  const resolveEntryId = (): string => {
+    if (typeof forms.describe === 'function') {
+      const descriptors = forms.describe()
+      const exact = descriptors.find((item) => String(item.ns) === ENTRY_ID)
+      if (exact !== undefined) return String(exact.ns)
+      const suffixed = descriptors.find((item) => String(item.ns).endsWith(':' + ENTRY_ID))
+      if (suffixed !== undefined) return String(suffixed.ns)
+    }
+    return ENTRY_ID
   }
   // Entry-model hosts hand apply() a cosmokit volatile reference: with a
   // root-volatile Config the whole config arrives as ONE root ref
@@ -115,8 +126,8 @@ function buildSettingsPort(ctx: Context, config: Partial<KeepaliveConfig>, legac
   }
   return {
     get: () => readLive(),
-    update: (patch) => forms.update(ENTRY_ID, patch),
-    removeProvider: (id) => forms.mutate(ENTRY_ID, [{ op: 'unset', path: ['providers', id] }]),
+    update: (patch) => forms.update(resolveEntryId(), patch),
+    removeProvider: (id) => forms.mutate(resolveEntryId(), [{ op: 'unset', path: ['providers', id] }]),
     watch: (onChange) => ctx.on('loader/volatile-update' as never, onChange as never) as unknown as () => void,
     prefillAfterWatch: true
   }

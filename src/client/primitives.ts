@@ -108,7 +108,13 @@ export interface PrimitivesModule {
  */
 export const P: PrimitivesModule | null = (() => {
   try {
-    const mod = require('@deepseek-ai/dsh-client-ui-primitives') as Record<string, unknown>
+    let mod: Record<string, unknown>
+    try {
+      mod = require('@deepseek-ai/dsh-client-ui-primitives/client') as Record<string, unknown>
+    }
+    catch {
+      mod = require('@deepseek-ai/dsh-client-ui-primitives') as Record<string, unknown>
+    }
     const pick = (...names: string[]): ((props: never) => ReactNode) => {
       for (const name of names) {
         const found = mod[name]
