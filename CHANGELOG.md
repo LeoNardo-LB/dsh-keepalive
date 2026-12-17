@@ -6,6 +6,7 @@
 
 ### 变更
 
+- **设置页版式对齐 DSH 内置设置页**：页标题 + 分组卡片（settings-card-stroke/fill、radius-xl）+ 细分隔线的行（16px 内距、左 14/22 标题 + 12/18 描述、右控件）。主开关与「自动停放」「启用提供商」改用宿主 Switch 原语；全局配置拆成基准间隔 / 抖动比例 / 自动停放 / 停放阈值四行；每家提供商改为标题行（状态点、名称、id、Pill、最近结果、倒计时）＋ 保活模型行，立即发送/更多收进右侧控件区。`injectStyles` 在 HMR 后替换旧 style 内容（之前见标签存在就 return，新 CSS 不生效）。全部改用真实 `--dsw-*` token（旧版有一批不存在的 token 名）。
 - **宿主 0.2.0-rc.1 兼容声明**：peerDependencies 四项 dsh-* 宿主（dsh-host-webserver / dsh-llm / dsh-settings / dsh-storage-domain）追加 `|| ^0.2.0-rc.1`。静态实证：四个宿主包 0.1.7-rc.2 与 0.2.0-rc.1 的 npm 产物逐字节一致，插件消费的全部服务 API（SettingsForms.update/mutate、loader/volatile-update、llm/storageDomain/webServer）无变化，无代码改动。
 
 - **V1/V2 双宿主兼容（0.1.1-rc.2 ⇄ 0.1.2-alpha.5）**：host 半命名空间解析改 `in` 能力探测（V2 移除了 `settingsNamespace` 工厂）；client 半 `ClientContext` 类型源改 cordis 直取（rc.2 中它本就是 cordis `Context` 别名）；构建脚本 EXTERNALS 清除死条目；peerDependencies 声明联合区间。产物运行时行为零变化（详见 workspace/2026-09-02-dsh插件矩阵统一改造-to-spec.md 节 1-3）。

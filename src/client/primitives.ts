@@ -70,6 +70,14 @@ export interface PrimitivesModule {
     icon?: ReactNode
     onDone: () => void
   }) => ReactNode
+  readonly Switch?: (props: {
+    checked: boolean
+    onChange: (checked: boolean) => void
+    label?: string
+    disabled?: boolean
+    title?: string
+    className?: string
+  }) => ReactNode
   readonly RiskConfirmation: (props: {
     open: boolean
     title: string
@@ -142,6 +150,7 @@ export const P: PrimitivesModule | null = (() => {
       Menu: pick('Menu'),
       DisclosureRow: pick('DisclosureRow'),
       Toast: pick('Toast'),
+      Switch: pick('Switch'),
       RiskConfirmation: pick('RiskConfirmation'),
       MessageText: messageText,
       IconPlusOutline16: pick('IconPlusOutlineMedium', 'IconPlusOutline16'),

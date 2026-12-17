@@ -1,7 +1,9 @@
 /**
- * One provider card (spec D4/D7/D8): StateDot + Pill status, live countdown,
- * the model picker as a host-style Menu, primary actions exposed, secondary
- * actions behind an ellipsis Menu, removal behind an inline RiskConfirmation.
+ * One provider block in the settings card: a head row (state dot, name, id,
+ * status pill, last result, countdown) whose right side carries the enabled
+ * Switch and the secondary actions, plus a 保活模型 row with the host-style
+ * model Menu and its save button. Removal stays behind an inline
+ * RiskConfirmation opened from the ellipsis Menu.
  */
 import { useEffect, useState } from 'react'
 import { U } from './primitives.ts'
@@ -48,53 +50,133 @@ export function ProviderCard(props: {
   const countdown = entry !== undefined && enabled && row !== undefined && row.nextFireAt !== null
     ? formatCountdown(countdownMs(row.nextFireAt, state, now))
     : '—'
+  const consecutiveFailures = row?.consecutiveFailures ?? 0
   const modelItems = [
     { id: '', label: '默认模型' },
     ...modelOptions.map((modelId) => ({ id: modelId, label: modelId }))
   ]
+  const toggleProvider = (): void => {
+    if (entry === undefined) return
+    void store.updateConfig(
+      { providers: { [id]: { enabled: entry.enabled !== true, ...(configuredModel === '' ? {} : { model: configuredModel }) } } },
+      { key: 'toggle:' + id, ok: entry.enabled === true ? '已禁用该提供商' : '已启用该提供商' }
+    )
+  }
   return (
-    <div className="ka-card" data-ka-card={id}>
-      <div className="ka-card-head">
-        {status.dot !== null && <U.StateDot state={status.dot} />}
-        <span className="ka-card-name">{name}</span>
-        <span className="ka-card-id">{id}</span>
-        <U.Pill className={status.pillClass} active={status.dot === 'ongoing'}>{status.pillText}</U.Pill>
-        <span className="ka-countdown ka-num" data-ka="countdown">{countdown}</span>
-      </div>
-      {row !== undefined && entry !== undefined && (
-        <div className="ka-card-meta">
-          {row.lastResult === null
-            ? <span>尚无发送记录</span>
-            : (
-              <span>
-                最近 <span className={row.lastResult.status === 'ok' ? 'ka-ok' : 'ka-err'}>{row.lastResult.status === 'ok' ? '成功' : '失败'} · {String(row.lastResult.latencyMs)}ms</span>
-              </span>
+    <div className="ka-provider" data-ka-card={id}>
+      <div className="ka-row">
+        <div className="ka-row-text">
+          <span className="ka-row-title">
+            {status.dot !== null && <U.StateDot state={status.dot} />}
+            {name}
+            <span className="ka-card-id">{id}</span>
+            <U.Pill className={status.pillClass} active={status.dot === 'ongoing'}>{status.pillText}</U.Pill>
+          </span>
+          <span className="ka-row-desc">
+            {row !== undefined && entry !== undefined && (row.lastResult === null
+              ? <span>尚无发送记录</span>
+              : (
+                <span>
+                  最近 <span className={row.lastResult.status === 'ok' ? 'ka-ok' : 'ka-err'}>{row.lastResult.status === 'ok' ? '成功' : '失败'} · {String(row.lastResult.latencyMs)}ms</span>
+                </span>
+              ))}
+            {consecutiveFailures > 0 && <span className="ka-warn">连续失败 {String(consecutiveFailures)}</span>}
+            {entry !== undefined && (
+              <span>下次 <span className="ka-countdown ka-num" data-ka="countdown">{countdown}</span></span>
             )}
-          {(row.consecutiveFailures ?? 0) > 0 && <span className="ka-warn">连续失败 {String(row.consecutiveFailures)}</span>}
+          </span>
         </div>
-      )}
-      <div className="ka-card-actions">
-        {entry === undefined ? (
-          <U.Button
-            data-ka="optin"
-            variant="outline"
-            size="sm"
-            icon={<U.IconPlusOutline16 size={14} />}
-            disabled={!registered || state.pending['optin:' + id] === true}
-            title={registered ? '把该提供商加入保活调度' : '该路由当前未注册，无法参与'}
-            onClick={() => { void store.updateConfig({ providers: { [id]: { enabled: true } } }, { key: 'optin:' + id, ok: '已加入保活调度' }) }}
-          >
-            {state.pending['optin:' + id] === true ? '加入中…' : '参与保活'}
-          </U.Button>
-        ) : (
-          <>
-            <span className="ka-model-label">保活模型</span>
+        <div className="ka-control">
+          {entry === undefined ? (
+            <U.Button
+              data-ka="optin"
+              variant="outline"
+              size="sm"
+              icon={<U.IconPlusOutline16 size={14} />}
+              disabled={!registered || state.pending['optin:' + id] === true}
+              title={registered ? '把该提供商加入保活调度' : '该路由当前未注册，无法参与'}
+              onClick={() => { void store.updateConfig({ providers: { [id]: { enabled: true } } }, { key: 'optin:' + id, ok: '已加入保活调度' }) }}
+            >
+              {state.pending['optin:' + id] === true ? '加入中…' : '参与保活'}
+            </U.Button>
+          ) : (
+            <>
+              {row !== undefined && enabled && (
+                <U.Button
+                  data-ka="fire-now"
+                  variant="ghost"
+                  size="sm"
+                  icon={<U.IconSendOutline16 size={14} />}
+                  disabled={state.pending['fire:' + id] === true}
+                  onClick={() => { void store.act('fire-now', id, { key: 'fire:' + id, ok: '已触发立即发送' }) }}
+                >
+                  {state.pending['fire:' + id] === true ? '发送中…' : '立即发送'}
+                </U.Button>
+              )}
+              {row?.parked === true && (
+                <U.Button
+                  data-ka="resume-provider"
+                  variant="ghost"
+                  size="sm"
+                  icon={<U.IconPlayOutline16 size={14} />}
+                  disabled={state.pending['resume:' + id] === true}
+                  onClick={() => { void store.act('resume-provider', id, { key: 'resume:' + id, ok: '已恢复该提供商' }) }}
+                >
+                  {state.pending['resume:' + id] === true ? '处理中…' : '恢复'}
+                </U.Button>
+              )}
+              <U.Menu
+                open={moreOpen}
+                anchor={
+                  <U.Button
+                    data-ka="more-menu"
+                    variant="ghost"
+                    size="sm"
+                    aria-label={'更多操作 ' + id}
+                    icon={<U.IconEllipsisOutline16 size={14} />}
+                    onClick={() => { setMoreOpen(!moreOpen) }}
+                  />
+                }
+                items={[{ id: 'remove', label: '移除配置', icon: <U.IconTrashOutline16 size={14} />, danger: true }]}
+                onSelect={() => { setMoreOpen(false); setAcknowledged(false); setConfirming(true) }}
+                onClose={() => { setMoreOpen(false) }}
+                align="end"
+                portal
+              />
+              {U.Switch !== undefined
+                ? (
+                  <span className="ka-toggle" data-ka="toggle-provider">
+                    <U.Switch checked={enabled} onChange={toggleProvider} label={'启用 ' + id} disabled={state.pending['toggle:' + id] === true} />
+                  </span>
+                )
+                : (
+                  <U.Button
+                    data-ka="toggle-provider"
+                    variant="ghost"
+                    size="sm"
+                    disabled={state.pending['toggle:' + id] === true}
+                    onClick={toggleProvider}
+                  >
+                    {state.pending['toggle:' + id] === true ? '切换中…' : entry.enabled === true ? '禁用' : '启用'}
+                  </U.Button>
+                )}
+            </>
+          )}
+        </div>
+      </div>
+      {entry !== undefined && (
+        <div className="ka-row">
+          <div className="ka-row-text">
+            <span className="ka-row-title">保活模型</span>
+            <span className="ka-row-desc">留空使用该提供商的默认模型；也可以从已注册模型中指定。</span>
+          </div>
+          <div className="ka-control">
             <U.Menu
               open={modelMenuOpen}
               anchor={
                 <U.Button
                   data-ka="model-menu"
-                  variant="ghost"
+                  variant="outline"
                   size="sm"
                   disabled={!registered || modelOptions.length === 0}
                   icon={<U.IconChevronDownOutline14 size={14} />}
@@ -124,67 +206,9 @@ export function ProviderCard(props: {
             >
               {state.pending['model:' + id] === true ? '保存中…' : '保存模型'}
             </U.Button>
-            <span className="ka-actions-secondary">
-              {row !== undefined && enabled && (
-                <U.Button
-                  data-ka="fire-now"
-                  variant="ghost"
-                  size="sm"
-                  icon={<U.IconSendOutline16 size={14} />}
-                  disabled={state.pending['fire:' + id] === true}
-                  onClick={() => { void store.act('fire-now', id, { key: 'fire:' + id, ok: '已触发立即发送' }) }}
-                >
-                  {state.pending['fire:' + id] === true ? '发送中…' : '立即发送'}
-                </U.Button>
-              )}
-              {row?.parked === true && (
-                <U.Button
-                  data-ka="resume-provider"
-                  variant="ghost"
-                  size="sm"
-                  icon={<U.IconPlayOutline16 size={14} />}
-                  disabled={state.pending['resume:' + id] === true}
-                  onClick={() => { void store.act('resume-provider', id, { key: 'resume:' + id, ok: '已恢复该提供商' }) }}
-                >
-                  {state.pending['resume:' + id] === true ? '处理中…' : '恢复'}
-                </U.Button>
-              )}
-              <U.Button
-                data-ka="toggle-provider"
-                variant="ghost"
-                size="sm"
-                disabled={state.pending['toggle:' + id] === true}
-                onClick={() => {
-                  void store.updateConfig(
-                    { providers: { [id]: { enabled: entry.enabled !== true, ...(configuredModel === '' ? {} : { model: configuredModel }) } } },
-                    { key: 'toggle:' + id, ok: entry.enabled === true ? '已禁用该提供商' : '已启用该提供商' }
-                  )
-                }}
-              >
-                {state.pending['toggle:' + id] === true ? '切换中…' : entry.enabled === true ? '禁用' : '启用'}
-              </U.Button>
-              <U.Menu
-                open={moreOpen}
-                anchor={
-                  <U.Button
-                    data-ka="more-menu"
-                    variant="ghost"
-                    size="sm"
-                    aria-label={'更多操作 ' + id}
-                    icon={<U.IconEllipsisOutline16 size={14} />}
-                    onClick={() => { setMoreOpen(!moreOpen) }}
-                  />
-                }
-                items={[{ id: 'remove', label: '移除配置', icon: <U.IconTrashOutline16 size={14} />, danger: true }]}
-                onSelect={() => { setMoreOpen(false); setAcknowledged(false); setConfirming(true) }}
-                onClose={() => { setMoreOpen(false) }}
-                align="end"
-                portal
-              />
-            </span>
-          </>
-        )}
-      </div>
+          </div>
+        </div>
+      )}
       {entry !== undefined && confirming && (
         <U.RiskConfirmation
           open

@@ -59,6 +59,14 @@ export interface PrimitivesModule {
         icon?: ReactNode;
         onDone: () => void;
     }) => ReactNode;
+    readonly Switch?: (props: {
+        checked: boolean;
+        onChange: (checked: boolean) => void;
+        label?: string;
+        disabled?: boolean;
+        title?: string;
+        className?: string;
+    }) => ReactNode;
     readonly RiskConfirmation: (props: {
         open: boolean;
         title: string;
