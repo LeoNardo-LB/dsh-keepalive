@@ -1,13 +1,15 @@
 /**
  * Client entry contract tests: verify that dsh-keepalive/client registers its
- * settings page into the 0.3.0-rc.1 `settings.section` slot (not the removed
- * `settings.plugins.tab` slot) and cleans up its poll loop on disposal.
+ * console as the bundle's own configuration on the Plugins page (the
+ * `plugins.bundle.config` slot keyed by package name, per DSH's standard
+ * configuration pages; no `settings.section`, so Settings no longer lists it)
+ * and cleans up its poll loop on disposal.
  */
 import { describe, expect, it, vi } from 'vitest'
 import { apply } from '../src/client/index.tsx'
 
 describe('client entry', () => {
-  it('registers keepalive page under settings.section with expected metadata', () => {
+  it('registers the console under plugins.bundle.config keyed by the package name', () => {
     const effects: Array<() => void> = []
     const injectedSlots: string[] = []
     const registered: Array<{ options: Record<string, unknown>; component: unknown }> = []
@@ -46,14 +48,13 @@ describe('client entry', () => {
 
     try {
       apply(fakeCtx as never)
-      expect(injectedSlots).toEqual(['settings.section'])
+      expect(injectedSlots).toEqual(['plugins.bundle.config'])
       expect(registered).toHaveLength(1)
       const entry = registered[0]!
-      expect(entry.options.name).toBe('settings.section')
-      expect(entry.options.id).toBe('keepalive')
-      expect(entry.options.order).toBe(20)
-      expect(typeof entry.options.label).toBe('function')
-      expect((entry.options.label as () => string)()).toBe('提供商保活')
+      expect(entry.options.name).toBe('plugins.bundle.config')
+      expect(entry.options.key).toBe('dsh-keepalive')
+      expect(entry.options).not.toHaveProperty('id')
+      expect(entry.options).not.toHaveProperty('label')
       expect(typeof entry.component).toBe('function')
     } finally {
       for (const dispose of effects) dispose()

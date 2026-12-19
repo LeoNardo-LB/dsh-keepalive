@@ -6,6 +6,7 @@
 
 ### 变更
 
+- **配置界面迁至插件页（标准 `plugins.bundle.config`）**：按 DSH 官方约定（「自带配置的插件把配置渲染在本页而不是设置里」），client 半由 `settings.section`（id `keepalive`）改为 `plugins.bundle.config`（key = 包名 `dsh-keepalive`），在「插件 → 已安装插件 → 提供商保活」详情页的描述与行之间渲染；设置窗口不再列出「提供商保活」页签。页面自己画标题与描述，面板去掉重复页头。`dsh.client.inject` 的 `dsh-client-ui-settings` 换成插槽所属的 `dsh-client-ui-plugin-manager`。Host 半、HTTP 面与存储无变化。
 - **设置页版式对齐 DSH 内置设置页**：页标题 + 分组卡片（settings-card-stroke/fill、radius-xl）+ 细分隔线的行（16px 内距、左 14/22 标题 + 12/18 描述、右控件）。主开关与「自动停放」「启用提供商」改用宿主 Switch 原语；全局配置拆成基准间隔 / 抖动比例 / 自动停放 / 停放阈值四行；每家提供商改为标题行（状态点、名称、id、Pill、最近结果、倒计时）＋ 保活模型行，立即发送/更多收进右侧控件区。`injectStyles` 在 HMR 后替换旧 style 内容（之前见标签存在就 return，新 CSS 不生效）。全部改用真实 `--dsw-*` token（旧版有一批不存在的 token 名）。
 - **宿主 0.2.0-rc.1 兼容声明**：peerDependencies 四项 dsh-* 宿主（dsh-host-webserver / dsh-llm / dsh-settings / dsh-storage-domain）追加 `|| ^0.2.0-rc.1`。静态实证：四个宿主包 0.1.7-rc.2 与 0.2.0-rc.1 的 npm 产物逐字节一致，插件消费的全部服务 API（SettingsForms.update/mutate、loader/volatile-update、llm/storageDomain/webServer）无变化，无代码改动。
 

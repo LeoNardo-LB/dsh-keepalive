@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Provider keep-alive",
-    "description": "Silently sends a short, human-sounding keep-alive message to each model provider on its own jittered timer to keep it active. Each provider can be enabled, paused and pinned to a keep-alive model separately; repeated failures auto-park it, and a missed slot is caught up after a restart. View countdowns, send history and model replies and edit every setting under Settings → Plugins → Provider keep-alive (the master switch starts off; turn it on after confirming the provider list). Note: each keep-alive is a real model request (maxTokens capped at 32, minor cost) that creates no session and never enters a conversation; turning the plugin off stops sending and keeps the history."
+    "description": "Silently sends a short, human-sounding keep-alive message to each model provider on its own jittered timer to keep it active. Each provider can be enabled, paused and pinned to a keep-alive model separately; repeated failures auto-park it, and a missed slot is caught up after a restart. View countdowns, send history and model replies and edit every setting under Plugins → Installed plugins → Provider keep-alive (the master switch starts off; turn it on after confirming the provider list). Note: each keep-alive is a real model request (maxTokens capped at 32, minor cost) that creates no session and never enters a conversation; turning the plugin off stops sending and keeps the history."
   }
 }

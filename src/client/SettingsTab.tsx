@@ -1,7 +1,9 @@
 /**
- * dsh-keepalive settings tab, laid out with the same row/card grammar as DSH’s
- * built-in Settings page: a page title, one rounded card per group, and a
- * divider per row (title + description on the left, control on the right).
+ * dsh-keepalive console: the bundle's configuration entry on the Plugins page
+ * (`plugins.bundle.config`), laid out with DSH's row/card grammar: one rounded
+ * card per group and a divider per row (title + description on the left,
+ * control on the right). The Plugins page draws the plugin's title and
+ * description itself, so the console renders no header of its own.
  * Presentation only; every reactive fact arrives via props from the bridge
  * and the polling store.
  */
@@ -62,10 +64,6 @@ export function SettingsTab(props: SettingsTabProps): React.ReactNode {
   return (
     <div className="ka-root" data-ka="root">
       <ToastHost flash={state.flash} store={store} />
-      <header className="ka-head">
-        <h1 className="ka-title">提供商保活</h1>
-        <p className="ka-subtitle">按设定间隔向参与保活的模型提供商静默发送一条消息，保持其活跃状态。</p>
-      </header>
       {state.error !== null && (
         <div className="ka-error-row">
           <span>错误: {state.error}</span>
